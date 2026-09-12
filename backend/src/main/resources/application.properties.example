@@ -11,3 +11,6 @@ spring.jpa.show-sql=true
 spring.jpa.properties.hibernate.format_sql=true
 
 app.cors.allowed-origins=http://localhost:5173
+
+app.auth.username=SEU_USUARIO
+app.auth.password=SUA_SENHA
