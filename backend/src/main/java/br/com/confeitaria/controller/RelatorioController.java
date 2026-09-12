@@ -10,7 +10,6 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/relatorios")
-@CrossOrigin(origins = "http://localhost:5173")
 public class RelatorioController {
 
     private final RelatorioService relatorioService;

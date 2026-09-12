@@ -13,7 +13,6 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/vendas")
-@CrossOrigin(origins = "http://localhost:5173")
 public class VendaController {
 
     private final VendaService vendaService;
