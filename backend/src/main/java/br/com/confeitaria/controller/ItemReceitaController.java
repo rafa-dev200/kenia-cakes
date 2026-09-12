@@ -10,6 +10,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/itens-receita")
+@CrossOrigin(origins = "http://localhost:5173")
 public class ItemReceitaController {
 
     private final ItemReceitaService itemReceitaService;

@@ -6,6 +6,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.validation.constraints.NotBlank;
 
@@ -30,7 +31,10 @@ public class Receita {
 
     private BigDecimal precoVenda;
 
-    @OneToMany(mappedBy = "receita", cascade = CascadeType.ALL)
+    @ManyToOne
+    private SaborProduto sabor;
+
+    @OneToMany(mappedBy = "receita", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ItemReceita> itens = new ArrayList<>();
 
     public Long getId() {
@@ -79,6 +83,14 @@ public class Receita {
 
     public void setItens(List<ItemReceita> itens) {
         this.itens = itens;
+    }
+
+    public SaborProduto getSabor() {
+        return sabor;
+    }
+
+    public void setSabor(SaborProduto sabor) {
+        this.sabor = sabor;
     }
 
     @JsonProperty("custoTotal")

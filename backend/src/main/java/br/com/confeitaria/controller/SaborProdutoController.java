@@ -10,11 +10,14 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/sabores")
+@CrossOrigin(origins = "http://localhost:5173")
 public class SaborProdutoController {
 
     private final SaborProdutoService saborProdutoService;
 
-    public SaborProdutoController(SaborProdutoService saborProdutoService) {
+    public SaborProdutoController(
+            SaborProdutoService saborProdutoService
+    ) {
         this.saborProdutoService = saborProdutoService;
     }
 
@@ -22,7 +25,8 @@ public class SaborProdutoController {
     public ResponseEntity<SaborProduto> salvar(
             @Valid @RequestBody SaborProduto saborProduto
     ) {
-        SaborProduto saborSalvo = saborProdutoService.salvar(saborProduto);
+        SaborProduto saborSalvo =
+                saborProdutoService.salvar(saborProduto);
 
         if (saborSalvo == null) {
             return ResponseEntity.notFound().build();
@@ -33,14 +37,18 @@ public class SaborProdutoController {
 
     @GetMapping
     public ResponseEntity<List<SaborProduto>> listarTodos() {
-        List<SaborProduto> sabores = saborProdutoService.listarTodos();
+        List<SaborProduto> sabores =
+                saborProdutoService.listarTodos();
 
         return ResponseEntity.ok(sabores);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<SaborProduto> buscarPorId(@PathVariable Long id) {
-        SaborProduto sabor = saborProdutoService.buscarPorId(id);
+    public ResponseEntity<SaborProduto> buscarPorId(
+            @PathVariable Long id
+    ) {
+        SaborProduto sabor =
+                saborProdutoService.buscarPorId(id);
 
         if (sabor == null) {
             return ResponseEntity.notFound().build();
@@ -55,7 +63,10 @@ public class SaborProdutoController {
             @Valid @RequestBody SaborProduto saborProduto
     ) {
         SaborProduto saborAtualizado =
-                saborProdutoService.atualizar(id, saborProduto);
+                saborProdutoService.atualizar(
+                        id,
+                        saborProduto
+                );
 
         if (saborAtualizado == null) {
             return ResponseEntity.notFound().build();
@@ -65,7 +76,9 @@ public class SaborProdutoController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> excluir(@PathVariable Long id) {
+    public ResponseEntity<Void> excluir(
+            @PathVariable Long id
+    ) {
         saborProdutoService.excluir(id);
 
         return ResponseEntity.noContent().build();

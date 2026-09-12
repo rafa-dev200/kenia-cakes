@@ -31,3 +31,7 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Configuração local (contém senha do banco) ###
+application.properties
+!application.properties.example

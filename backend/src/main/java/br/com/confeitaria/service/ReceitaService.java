@@ -1,5 +1,6 @@
 package br.com.confeitaria.service;
 
+import br.com.confeitaria.model.ItemReceita;
 import br.com.confeitaria.model.Receita;
 import br.com.confeitaria.repository.ReceitaRepository;
 import org.springframework.stereotype.Service;
@@ -16,6 +17,14 @@ public class ReceitaService {
     }
 
     public Receita salvar(Receita receita) {
+
+        // Conecta cada item à receita antes de salvar.
+        // O relacionamento @ManyToOne dentro de ItemReceita não se preenche sozinho,
+        // então precisamos fazer isso manualmente em código Java.
+        for (ItemReceita item : receita.getItens()) {
+            item.setReceita(receita);
+        }
+
         return receitaRepository.save(receita);
     }
 
@@ -39,6 +48,17 @@ public class ReceitaService {
         receita.setRendimento(receitaAtualizada.getRendimento());
         receita.setMargemLucro(receitaAtualizada.getMargemLucro());
         receita.setPrecoVenda(receitaAtualizada.getPrecoVenda());
+        receita.setSabor(receitaAtualizada.getSabor());
+
+        // Substitui a lista de itens antiga pela nova.
+        // Importante: limpamos a lista existente (em vez de trocar a referência)
+        // para o orphanRemoval conseguir apagar do banco os itens que foram removidos.
+        receita.getItens().clear();
+
+        for (ItemReceita item : receitaAtualizada.getItens()) {
+            item.setReceita(receita);
+            receita.getItens().add(item);
+        }
 
         return receitaRepository.save(receita);
     }

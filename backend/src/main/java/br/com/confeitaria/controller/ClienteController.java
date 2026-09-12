@@ -10,6 +10,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/clientes")
+@CrossOrigin(origins = "http://localhost:5173")
 public class ClienteController {
 
     private final ClienteService clienteService;
@@ -35,7 +36,9 @@ public class ClienteController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Cliente> buscarPorId(@PathVariable Long id) {
+    public ResponseEntity<Cliente> buscarPorId(
+            @PathVariable Long id
+    ) {
         Cliente cliente = clienteService.buscarPorId(id);
 
         if (cliente == null) {
@@ -61,7 +64,9 @@ public class ClienteController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> excluir(@PathVariable Long id) {
+    public ResponseEntity<Void> excluir(
+            @PathVariable Long id
+    ) {
         clienteService.excluir(id);
 
         return ResponseEntity.noContent().build();

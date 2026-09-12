@@ -46,6 +46,10 @@ public class Venda {
 
     private LocalDateTime dataVenda;
 
+    // Custo de produção "congelado" no momento da venda (rendimento da Receita do sabor vendido).
+    // Assim, mudar o preço de um ingrediente depois não altera o lucro de vendas já feitas.
+    private BigDecimal custoProducao;
+
     @OneToMany(
             mappedBy = "venda",
             cascade = CascadeType.ALL,
@@ -126,6 +130,14 @@ public class Venda {
         this.pagamentos = pagamentos;
     }
 
+    public BigDecimal getCustoProducao() {
+        return custoProducao;
+    }
+
+    public void setCustoProducao(BigDecimal custoProducao) {
+        this.custoProducao = custoProducao;
+    }
+
     @JsonProperty("valorUnitario")
     public BigDecimal calcularValorUnitario() {
 
@@ -189,6 +201,18 @@ public class Venda {
         }
 
         return valorAReceber.setScale(2, RoundingMode.HALF_UP);
+    }
+
+    @JsonProperty("lucroBruto")
+    public BigDecimal calcularLucroBruto() {
+
+        if (custoProducao == null) {
+            return null;
+        }
+
+        return calcularValorFinal()
+                .subtract(custoProducao)
+                .setScale(2, RoundingMode.HALF_UP);
     }
 
     @JsonProperty("caxinha")

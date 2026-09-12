@@ -13,6 +13,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/vendas")
+@CrossOrigin(origins = "http://localhost:5173")
 public class VendaController {
 
     private final VendaService vendaService;
@@ -123,7 +124,9 @@ public class VendaController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Venda> buscarPorId(@PathVariable Long id) {
+    public ResponseEntity<Venda> buscarPorId(
+            @PathVariable Long id
+    ) {
         Venda venda = vendaService.buscarPorId(id);
 
         if (venda == null) {
@@ -149,7 +152,9 @@ public class VendaController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> excluir(@PathVariable Long id) {
+    public ResponseEntity<Void> excluir(
+            @PathVariable Long id
+    ) {
         vendaService.excluir(id);
 
         return ResponseEntity.noContent().build();

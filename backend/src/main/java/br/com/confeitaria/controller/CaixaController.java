@@ -11,6 +11,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/caixa")
+@CrossOrigin(origins = "http://localhost:5173")
 public class CaixaController {
 
     private final CaixaService caixaService;

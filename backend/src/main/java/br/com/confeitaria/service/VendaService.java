@@ -1,9 +1,11 @@
 package br.com.confeitaria.service;
 
 import br.com.confeitaria.model.Cliente;
+import br.com.confeitaria.model.Receita;
 import br.com.confeitaria.model.SaborProduto;
 import br.com.confeitaria.model.Venda;
 import br.com.confeitaria.repository.ClienteRepository;
+import br.com.confeitaria.repository.ReceitaRepository;
 import br.com.confeitaria.repository.SaborProdutoRepository;
 import br.com.confeitaria.repository.VendaRepository;
 import org.springframework.stereotype.Service;
@@ -21,15 +23,37 @@ public class VendaService {
     private final VendaRepository vendaRepository;
     private final SaborProdutoRepository saborProdutoRepository;
     private final ClienteRepository clienteRepository;
+    private final ReceitaRepository receitaRepository;
 
     public VendaService(
             VendaRepository vendaRepository,
             SaborProdutoRepository saborProdutoRepository,
-            ClienteRepository clienteRepository
+            ClienteRepository clienteRepository,
+            ReceitaRepository receitaRepository
     ) {
         this.vendaRepository = vendaRepository;
         this.saborProdutoRepository = saborProdutoRepository;
         this.clienteRepository = clienteRepository;
+        this.receitaRepository = receitaRepository;
+    }
+
+    // Busca a Receita (ficha técnica) ligada ao sabor vendido e "congela" o custo
+    // de produção daquele momento em custoProducao, multiplicado pela quantidade vendida.
+    // Se o sabor ainda não tem receita cadastrada, o custo fica null (não dá pra calcular lucro).
+    private BigDecimal calcularCustoProducao(
+            SaborProduto saborProduto,
+            Integer quantidade
+    ) {
+        Receita receita = receitaRepository
+                .findBySabor_Id(saborProduto.getId())
+                .orElse(null);
+
+        if (receita == null || quantidade == null) {
+            return null;
+        }
+
+        return receita.calcularCustoPorUnidade()
+                .multiply(BigDecimal.valueOf(quantidade));
     }
 
     public Venda salvar(Venda venda) {
@@ -52,6 +76,9 @@ public class VendaService {
         venda.setSaborProduto(saborProduto);
         venda.setCliente(cliente);
         venda.setDataVenda(LocalDateTime.now());
+        venda.setCustoProducao(
+                calcularCustoProducao(saborProduto, venda.getQuantidade())
+        );
 
         if (venda.getStatus() == null || venda.getStatus().isBlank()) {
             venda.setStatus("PENDENTE");
@@ -102,6 +129,9 @@ public class VendaService {
         venda.setDesconto(vendaAtualizada.getDesconto());
         venda.setStatus(vendaAtualizada.getStatus());
         venda.setFormaPagamento(vendaAtualizada.getFormaPagamento());
+        venda.setCustoProducao(
+                calcularCustoProducao(saborProduto, venda.getQuantidade())
+        );
 
         if (venda.getDataVenda() == null) {
             venda.setDataVenda(LocalDateTime.now());
