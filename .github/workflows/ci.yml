@@ -1,0 +1,67 @@
+# Pipeline de Integração Contínua (CI) do sistema Kenia Cake's.
+# A cada push no GitHub, compila o back end, roda todos os testes
+# (unitários e de integração) com medição de cobertura e gera o build do front end.
+# Se algum teste falhar ou o build quebrar, o pipeline fica vermelho.
+name: CI
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  backend:
+    name: Back end - testes e cobertura
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Instalar Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Rodar testes unitários e de integração
+        run: ./mvnw -B test
+
+      - name: Mostrar resumo da cobertura
+        if: always()
+        run: |
+          if [ -f target/site/jacoco/jacoco.csv ]; then
+            awk -F, 'NR>1{mi+=$4;ci+=$5;lm+=$8;lc+=$9} END{printf "### Cobertura dos testes (JaCoCo)\n\n| Métrica | Cobertura |\n|---|---|\n| Instruções | %.1f%% |\n| Linhas | %.1f%% |\n", 100*ci/(mi+ci), 100*lc/(lm+lc)}' target/site/jacoco/jacoco.csv >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Guardar relatório de cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-cobertura-jacoco
+          path: backend/target/site/jacoco
+
+  frontend:
+    name: Front end - build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Instalar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Gerar build de produção
+        run: npm run build
