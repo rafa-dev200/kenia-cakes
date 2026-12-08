@@ -35,3 +35,5 @@ build/
 ### Configuração local (contém senha do banco) ###
 application.properties
 !application.properties.example
+# configuração dos testes não tem senha real (usa H2 em memória)
+!src/test/resources/application.properties

@@ -23,6 +23,13 @@ function Login() {
         body: JSON.stringify({ usuario, senha })
       })
 
+      if (resposta.status === 429) {
+        // bloqueado por muitas tentativas erradas: mostra a mensagem do backend com o tempo de espera
+        const dados = await resposta.json().catch(() => ({}))
+        setErro(dados.erro || 'Muitas tentativas erradas. Tente de novo mais tarde.')
+        return
+      }
+
       if (!resposta.ok) {
         setErro('Usuário ou senha inválidos.')
         return
