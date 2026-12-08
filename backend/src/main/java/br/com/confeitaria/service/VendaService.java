@@ -4,11 +4,13 @@ import br.com.confeitaria.model.Cliente;
 import br.com.confeitaria.model.Receita;
 import br.com.confeitaria.model.SaborProduto;
 import br.com.confeitaria.model.Venda;
+import br.com.confeitaria.repository.CaixaRepository;
 import br.com.confeitaria.repository.ClienteRepository;
 import br.com.confeitaria.repository.ReceitaRepository;
 import br.com.confeitaria.repository.SaborProdutoRepository;
 import br.com.confeitaria.repository.VendaRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -24,17 +26,20 @@ public class VendaService {
     private final SaborProdutoRepository saborProdutoRepository;
     private final ClienteRepository clienteRepository;
     private final ReceitaRepository receitaRepository;
+    private final CaixaRepository caixaRepository;
 
     public VendaService(
             VendaRepository vendaRepository,
             SaborProdutoRepository saborProdutoRepository,
             ClienteRepository clienteRepository,
-            ReceitaRepository receitaRepository
+            ReceitaRepository receitaRepository,
+            CaixaRepository caixaRepository
     ) {
         this.vendaRepository = vendaRepository;
         this.saborProdutoRepository = saborProdutoRepository;
         this.clienteRepository = clienteRepository;
         this.receitaRepository = receitaRepository;
+        this.caixaRepository = caixaRepository;
     }
 
     // Busca a Receita (ficha técnica) ligada ao sabor vendido e "congela" o custo
@@ -140,8 +145,22 @@ public class VendaService {
         return vendaRepository.save(venda);
     }
 
+    // Ao excluir uma venda, os pagamentos dela são apagados junto (cascade)
+    // e as entradas que esses pagamentos geraram no caixa também saem,
+    // para o saldo do caixa refletir só as vendas que existem.
+    @Transactional
     public void excluir(Long id) {
-        vendaRepository.deleteById(id);
+        Venda venda = buscarPorId(id);
+
+        if (venda == null) {
+            return;
+        }
+
+        caixaRepository.findByDescricao(PagamentoService.descricaoNoCaixa(venda)).stream()
+                .filter(caixa -> "ENTRADA".equals(caixa.getTipo()))
+                .forEach(caixaRepository::delete);
+
+        vendaRepository.delete(venda);
     }
 
     public List<Venda> listarPorCliente(Long clienteId) {

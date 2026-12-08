@@ -76,9 +76,27 @@ public class PagamentoService {
 
         Venda venda = pagamento.getVenda();
 
+        // Estorna do caixa a entrada gerada por este pagamento,
+        // para o saldo não continuar contando um dinheiro que foi desfeito
+        removerEntradaDoCaixa(pagamento, venda);
+
         pagamentoRepository.deleteById(id);
 
         atualizarStatusVenda(venda);
+    }
+
+    private void removerEntradaDoCaixa(Pagamento pagamento, Venda venda) {
+
+        caixaRepository.findByDescricao(descricaoNoCaixa(venda)).stream()
+                .filter(caixa -> "ENTRADA".equals(caixa.getTipo()))
+                .filter(caixa -> caixa.getValor() != null
+                        && caixa.getValor().compareTo(pagamento.getValor()) == 0)
+                .findFirst()
+                .ifPresent(caixaRepository::delete);
+    }
+
+    static String descricaoNoCaixa(Venda venda) {
+        return "Pagamento da venda #" + venda.getId();
     }
 
     private void atualizarStatusVenda(Venda venda) {
@@ -117,7 +135,7 @@ public class PagamentoService {
 
         caixa.setValor(pagamento.getValor());
         caixa.setTipo("ENTRADA");
-        caixa.setDescricao("Pagamento da venda #" + venda.getId());
+        caixa.setDescricao(descricaoNoCaixa(venda));
         caixa.setFormaPagamento(pagamento.getFormaPagamento());
         caixa.setDataMovimentacao(pagamento.getDataPagamento());
 

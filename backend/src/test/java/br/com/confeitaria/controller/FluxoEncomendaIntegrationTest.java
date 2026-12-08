@@ -112,6 +112,37 @@ class FluxoEncomendaIntegrationTest {
                 .andExpect(jsonPath("$", hasSize(1)));
     }
 
+    // Ajuste pedido pela Dandara na 2a rodada de validação:
+    // excluir a venda (ou o pagamento) tem que tirar o dinheiro do caixa
+    @Test
+    void excluirVendaOuPagamentoRetiraODinheiroDoCaixa() throws Exception {
+        long produtoId = criar("/produtos", "{\"nome\":\"Bolo de pote\"}");
+        long saborId = criar("/sabores",
+                "{\"nome\":\"Maracujá\",\"precoVenda\":17.00,\"produto\":{\"id\":" + produtoId + "}}");
+        long clienteId = criar("/clientes", "{\"nome\":\"Cliente Teste\"}");
+        String vendaJson = "{\"saborProduto\":{\"id\":" + saborId + "},\"cliente\":{\"id\":" + clienteId
+                + "},\"quantidade\":2}";
+
+        // excluir só um pagamento estorna só aquela entrada
+        long venda1 = criar("/vendas", vendaJson);
+        pagar(venda1, "17.00");
+        pagar(venda1, "17.00");
+        String pagamentos = mockMvc.perform(comToken(get("/pagamentos/venda/" + venda1)))
+                .andReturn().getResponse().getContentAsString();
+        long pagamentoId = ((Number) JsonPath.read(pagamentos, "$[0].id")).longValue();
+        mockMvc.perform(comToken(delete("/pagamentos/" + pagamentoId)))
+                .andExpect(status().is2xxSuccessful());
+        mockMvc.perform(comToken(get("/caixa"))).andExpect(jsonPath("$", hasSize(1)));
+
+        // excluir a venda tira do caixa tudo o que ela tinha gerado
+        mockMvc.perform(comToken(delete("/vendas/" + venda1)))
+                .andExpect(status().is2xxSuccessful());
+        mockMvc.perform(comToken(get("/caixa"))).andExpect(jsonPath("$", hasSize(0)));
+        mockMvc.perform(comToken(get("/caixa/resumo")))
+                .andExpect(jsonPath("$.recebido").value(0))
+                .andExpect(jsonPath("$.saldoAtual").value(0));
+    }
+
     @Test
     void vendaDeSaborSemReceitaFicaSemLucroCalculado() throws Exception {
         long produtoId = criar("/produtos", "{\"nome\":\"Cookie\"}");
