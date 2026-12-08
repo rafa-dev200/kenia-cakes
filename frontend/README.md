@@ -28,7 +28,7 @@ Site publicado: https://api-connect-rafael-souza.vercel.app
 - JavaScript, HTML e CSS
 - Hospedagem na Vercel
 
-O back end fica em outro repositório e foi feito em Java com Spring Boot e banco de dados PostgreSQL, hospedado no Render. O front end se comunica com ele por uma API REST.
+O back end fica na pasta `backend` deste mesmo repositório e foi feito em Java com Spring Boot e banco de dados PostgreSQL, hospedado no Render. O front end se comunica com ele por uma API REST.
 
 ## Estrutura de pastas
 
@@ -47,8 +47,8 @@ src/
 1. Clonar o repositório
 
 ```
-git clone https://github.com/rafa-dev200/api-connect-rafael-souza.git
-cd api-connect-rafael-souza
+git clone https://github.com/rafa-dev200/kenia-cakes.git
+cd kenia-cakes/frontend
 ```
 
 2. Instalar as dependências
